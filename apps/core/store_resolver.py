@@ -143,7 +143,7 @@ def _serialize_menu_items(menu):
 
 
 def _build_chrome(project):
-    from django.db.models import Min, Prefetch
+    from django.db.models import Count, Min, Prefetch, Q
 
     from apps.categories.models import Category
     from apps.cms.models import (
@@ -159,8 +159,19 @@ def _build_chrome(project):
     )
     from apps.shipping.models import ShippingMethod
 
+    # Nothing stops a store from having more than one active Menu at
+    # location="main" (e.g. a leftover/decoy one from an abandoned edit).
+    # Menu's default ordering is ["location", "name"], so .first() used to
+    # pick whichever sorted first alphabetically by name -- an empty decoy
+    # menu could silently beat the real one, killing the whole custom nav
+    # (and any dropdowns in it) in favour of the bare-category fallback in
+    # apps.shopfront.context.primary_nav. Order by item count instead so the
+    # menu that actually has items always wins; "id" breaks a genuine tie
+    # deterministically (earliest created).
     main_menu = (
         Menu.objects.filter(project=project, location="main", is_active=True)
+        .annotate(_item_count=Count("items", filter=Q(items__is_active=True)))
+        .order_by("-_item_count", "id")
         .prefetch_related(
             Prefetch(
                 "items",

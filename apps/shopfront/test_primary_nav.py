@@ -68,6 +68,18 @@ class PrimaryNavTests(TestCase):
         MenuItem.objects.create(menu=menu, label="Nope", link_type="url", url="/n/")
         self.assertEqual([n["label"] for n in self._nav()], ["Hats"])
 
+    def test_empty_decoy_main_menu_does_not_beat_the_real_one(self):
+        # Nothing stops a store from having two active Menu rows at
+        # location="main" -- Menu's default ordering is ["location", "name"],
+        # so an empty one named earlier in the alphabet used to win .first()
+        # and silently fall the whole nav back to bare categories.
+        Menu.objects.create(project=self.project, name="Below 999", location="main")
+        menu = Menu.objects.create(project=self.project, name="Main", location="main")
+        MenuItem.objects.create(menu=menu, label="Shop", link_type="category",
+                                category=self.cat, order=1)
+
+        self.assertEqual([n["label"] for n in self._nav()], ["Shop"])
+
     def test_footer_menu_does_not_drive_the_main_nav(self):
         menu = Menu.objects.create(project=self.project, name="Footer", location="footer")
         MenuItem.objects.create(menu=menu, label="Terms", link_type="url", url="/terms/")
