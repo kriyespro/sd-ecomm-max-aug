@@ -135,6 +135,7 @@ class ProductForm(ProjectScopedForm):
             "type", "brand", "category",
             "barcode", "hsn_sac", "tax_class",
             "short_description", "description", "video_url",
+            "materials_care", "shipping_returns",
             "weight", "length", "width", "height",
             "search_indexed",
             "seo_title", "seo_description", "seo_keywords",
@@ -142,6 +143,8 @@ class ProductForm(ProjectScopedForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
             "short_description": forms.Textarea(attrs={"rows": 2}),
+            "materials_care": forms.Textarea(attrs={"rows": 3}),
+            "shipping_returns": forms.Textarea(attrs={"rows": 3}),
         }
         labels = {
             "price": "MRP",
@@ -877,10 +880,13 @@ class StoreProfileForm(ProjectScopedForm):
             "address", "gstin",
             "instagram_url", "facebook_url", "youtube_url", "x_url",
             "copyright_text", "show_payment_icons",
+            "default_materials_care", "default_shipping_returns",
         ]
         widgets = {
             "address": forms.Textarea(attrs={"rows": 3, "class": TEXT}),
             "tagline": forms.TextInput(attrs={"class": TEXT}),
+            "default_materials_care": forms.Textarea(attrs={"rows": 3, "class": TEXT}),
+            "default_shipping_returns": forms.Textarea(attrs={"rows": 3, "class": TEXT}),
         }
         help_texts = {
             "logo": "PNG or SVG with a transparent background works best. "

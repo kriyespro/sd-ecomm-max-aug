@@ -83,6 +83,14 @@ SKIN_SECTIONS = {
         ("testimonials", "Testimonials"),
         ("instagram", "Instagram feed"),
     ],
+    "festive": [
+        ("promo", "Promo banner"),
+        ("categories", "Shop by category"),
+        ("featured", "Featured"),
+        ("new_arrivals", "New arrivals"),
+        ("testimonials", "Testimonials"),
+        ("instagram", "Instagram feed"),
+    ],
 }
 
 

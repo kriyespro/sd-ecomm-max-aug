@@ -286,8 +286,8 @@
       <div class="mt-8 border-t border-line" x-data="{ open: 'desc' }">
         {% set sections = [
           ('desc', 'Description', (product.description | safe) if product.description else (product.short_description or 'A considered everyday essential.')),
-          ('care', 'Materials & care', 'Made from responsibly sourced materials. Follow the label; gentle wash, dry flat, store away from direct sunlight.'),
-          ('ship', 'Shipping & returns', 'Dispatched within 24 hours. Free shipping over ₹999. 30-day returns on unworn items with tags. Cash on delivery available across India.')
+          ('care', 'Materials & care', product.materials_care or (store_profile.default_materials_care if store_profile else '') or 'Made from responsibly sourced materials. Follow the label; gentle wash, dry flat, store away from direct sunlight.'),
+          ('ship', 'Shipping & returns', product.shipping_returns or (store_profile.default_shipping_returns if store_profile else '') or 'Dispatched within 24 hours. Free shipping over ₹999. 30-day returns on unworn items with tags. Cash on delivery available across India.')
         ] %}
         {% for key, label, body in sections %}
         <div class="border-b border-line">

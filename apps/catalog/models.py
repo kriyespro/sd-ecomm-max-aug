@@ -235,6 +235,21 @@ class Product(TenantScopedModel, SeoFieldsModel):
     )
     video_youtube_id = models.CharField(max_length=20, blank=True, editable=False)
 
+    # Product-page accordion overrides. Blank = fall back to the store's own
+    # default (StoreProfile.default_materials_care/default_shipping_returns),
+    # then to the skin's generic placeholder text. See apps.shopfront's skin
+    # product.jinja templates.
+    materials_care = models.TextField(
+        blank=True, default="",
+        help_text="Shown in the \"Materials & care\" tab on this product's page. "
+                  "Blank uses your store-wide default (Store profile).",
+    )
+    shipping_returns = models.TextField(
+        blank=True, default="",
+        help_text="Shown in the \"Shipping & returns\" tab on this product's page. "
+                  "Blank uses your store-wide default (Store profile).",
+    )
+
     class Meta:
         ordering = ["-created_at"]
         constraints = [

@@ -762,6 +762,19 @@ class StoreProfile(TenantScopedModel):
         default=True, help_text="Show accepted-payment icons in the footer.",
     )
 
+    # Store-wide defaults for the two product-page accordion tabs. A product
+    # left blank falls back to these; a product can still override them
+    # (Product.materials_care / shipping_returns). Blank here too just keeps
+    # each skin's own generic placeholder text.
+    default_materials_care = models.TextField(
+        blank=True, help_text="Default \"Materials & care\" text for every product "
+                              "that hasn't set its own on the product form.",
+    )
+    default_shipping_returns = models.TextField(
+        blank=True, help_text="Default \"Shipping & returns\" text for every product "
+                              "that hasn't set its own on the product form.",
+    )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["project"], name="uniq_storeprofile_per_project"),

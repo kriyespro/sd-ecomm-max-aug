@@ -55,3 +55,12 @@ class FestiveSkinTests(TestCase):
 
     def test_story_section_on_home(self):
         self.assertContains(self._get("/"), "Our promise")
+
+    def test_instagram_feed_renders_on_home(self):
+        from apps.cms.models import InstagramItem
+
+        InstagramItem.objects.create(
+            project=self.project, caption="Diwali edit", is_active=True,
+        )
+        resp = self._get("/")
+        self.assertContains(resp, "From our Instagram")

@@ -244,8 +244,8 @@
       <div class="mt-8 border-t border-line" x-data="{ open: 'desc' }">
         {% set sections = [
           ('desc', 'Description', product.description or product.short_description or 'A considered everyday piece.'),
-          ('care', 'Care instructions', 'Avoid contact with water, perfume and sweat. Store in the pouch provided, away from direct sunlight and moisture, to keep the plating looking new.'),
-          ('ship', 'Shipping & returns', 'Dispatched within 24 hours. Free shipping over ₹999. 7-day returns on unused items with tags. Cash on delivery available across India.')
+          ('care', 'Care instructions', product.materials_care or (store_profile.default_materials_care if store_profile else '') or 'Avoid contact with water, perfume and sweat. Store in the pouch provided, away from direct sunlight and moisture, to keep the plating looking new.'),
+          ('ship', 'Shipping & returns', product.shipping_returns or (store_profile.default_shipping_returns if store_profile else '') or 'Dispatched within 24 hours. Free shipping over ₹999. 7-day returns on unused items with tags. Cash on delivery available across India.')
         ] %}
         {% for key, label, body in sections %}
         <div class="border-b border-line">

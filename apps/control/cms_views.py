@@ -487,7 +487,11 @@ def _renumber(menu, parent_id):
     sibs = list(menu.items.filter(parent_id=parent_id).order_by("order", "id"))
     for i, s in enumerate(sibs, start=1):
         if s.order != i:
-            MenuItem.objects.filter(pk=s.pk).update(order=i)
+            # .save(), not .update() -- the storefront nav cache only busts
+            # off MenuItem's post_save signal (apps.core.signals), which a
+            # queryset .update() skips, leaving the live site's menu stale.
+            s.order = i
+            s.save(update_fields=["order"])
 
 
 class MenuDetailView(ActiveProjectMixin, TemplateView):
@@ -616,7 +620,12 @@ class MenuItemMoveView(_MenuScopedView):
             )
             if swap_with is not None:
                 item.order, swap_with.order = swap_with.order, item.order
-                MenuItem.objects.bulk_update([item, swap_with], ["order"])
+                # Individual .save() calls, not bulk_update() -- bulk_update()
+                # skips MenuItem's post_save signal, so the storefront's
+                # cached nav never busted and a reorder looked like it did
+                # nothing on the live site.
+                item.save(update_fields=["order"])
+                swap_with.save(update_fields=["order"])
         elif action == "indent":
             # Nest under the sibling directly above — one level only.
             if item.parent_id is None and idx > 0:
@@ -634,8 +643,10 @@ class MenuItemMoveView(_MenuScopedView):
                 item.parent_id = grandparent_id
                 item.save(update_fields=["parent", "updated_at"])
                 _renumber(menu, grandparent_id)
-                # drop it just after its old parent
-                MenuItem.objects.filter(pk=item.pk).update(order=old_parent_order)
+                # drop it just after its old parent -- .save(), not .update(),
+                # same cache-bust reason as above
+                item.order = old_parent_order
+                item.save(update_fields=["order"])
                 _renumber(menu, grandparent_id)
 
         record_audit(actor=request.user, project=self.active_project,

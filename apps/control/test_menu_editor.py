@@ -76,6 +76,19 @@ class MenuEditorTests(TestCase):
         self._move(second, "down")
         self.assertEqual(self._labels(), ["About", "Contact"])
 
+    def test_reorder_busts_storefront_nav_cache(self):
+        # bulk_update()/queryset.update() skip MenuItem's post_save signal,
+        # so a reorder used to leave the storefront's cached nav stale (see
+        # apps.core.signals._bust_chrome_on_menuitem).
+        from apps.core.store_resolver import store_chrome
+
+        self._add(kind="pages", page_ids=[self.p1.pk, self.p2.pk])
+        store_chrome(self.project)  # prime the cache with the original order
+        second = self.menu.items.get(label="Contact")
+        self._move(second, "up")
+        chrome = store_chrome(self.project)
+        self.assertEqual([n["label"] for n in chrome["main_menu"]], ["Contact", "About"])
+
     def test_indent_then_outdent(self):
         self._add(kind="pages", page_ids=[self.p1.pk, self.p2.pk])
         contact = self.menu.items.get(label="Contact")
