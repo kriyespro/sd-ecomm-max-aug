@@ -101,15 +101,19 @@ html{accent-color:{{ accent_color or '#2563eb' }};}
         <a href="{{ url('shopfront:shop') }}" class="hover:text-accent">Shop All</a>
         {% for it in primary_nav %}
         {% if it.children %}
-        <div class="group">
-          <a href="{{ it.url }}"{% if it.new_tab %} target="_blank" rel="noopener"{% endif %} class="inline-block py-2 hover:text-accent"><span{{ ed_nav(it) }}>{{ it.label }}</span> <span class="text-gold">▾</span></a>
-          {# mega panel: full-width, children in columns #}
-          <div class="invisible absolute inset-x-0 top-full z-40 border-y-2 border-gold bg-paper opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
-            <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-8 gap-y-3 px-8 py-8 normal-case tracking-normal lg:grid-cols-4">
-              <p class="col-span-full font-display text-lg text-accent"><span{{ ed_nav(it) }}>{{ it.label }}</span></p>
-              {% for c in it.children %}
-              <a href="{{ c.url }}"{% if c.new_tab %} target="_blank" rel="noopener"{% endif %} class="text-[14px] text-ink/80 hover:text-accent hover:underline"><span{{ ed_nav(c) }}>{{ c.label }}</span></a>
-              {% endfor %}
+        <div class="group relative">
+          <a href="{{ it.url }}"{% if it.new_tab %} target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-1 py-2 hover:text-accent"><span{{ ed_nav(it) }}>{{ it.label }}</span> <span class="text-gold">▾</span></a>
+          {# compact dropdown, anchored directly under the label (no dead
+             zone between trigger and panel -- that gap is what made it
+             feel like it "closed too fast"/was hard to click) #}
+          <div class="invisible absolute left-1/2 top-full z-40 w-56 -translate-x-1/2 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
+            <div class="overflow-hidden rounded-lg border border-gold/40 bg-paper normal-case tracking-normal shadow-xl">
+              <p class="border-b border-line px-4 py-2.5 font-display text-sm text-accent"><span{{ ed_nav(it) }}>{{ it.label }}</span></p>
+              <div class="py-1">
+                {% for c in it.children %}
+                <a href="{{ c.url }}"{% if c.new_tab %} target="_blank" rel="noopener"{% endif %} class="block px-4 py-2 text-[13px] text-ink/80 hover:bg-accent-soft hover:text-accent"><span{{ ed_nav(c) }}>{{ c.label }}</span></a>
+                {% endfor %}
+              </div>
             </div>
           </div>
         </div>
