@@ -64,3 +64,21 @@ class FestiveSkinTests(TestCase):
         )
         resp = self._get("/")
         self.assertContains(resp, "From our Instagram")
+
+    def test_top_contact_bar_hidden_without_a_store_profile(self):
+        resp = self._get("/")
+        self.assertNotContains(resp, "tel:")
+
+    def test_top_contact_bar_shows_phone_email_instagram_whatsapp(self):
+        from apps.cms.models import StoreProfile
+
+        StoreProfile.objects.create(
+            project=self.project, support_phone="+919876543210",
+            support_email="help@acme.test", instagram_url="https://instagram.com/acme",
+            whatsapp="+919876543210",
+        )
+        resp = self._get("/")
+        self.assertContains(resp, "tel:+919876543210")
+        self.assertContains(resp, "mailto:help@acme.test")
+        self.assertContains(resp, "https://instagram.com/acme")
+        self.assertContains(resp, "https://wa.me/919876543210")
