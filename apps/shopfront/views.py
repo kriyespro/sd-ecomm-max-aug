@@ -450,6 +450,14 @@ class CartAddView(View):
             resp = HttpResponse(status=204)
             resp["HX-Redirect"] = reverse("shopfront:checkout")
             return resp
+        request._tracking = ("AddToCart", {
+            "content_ids": [(variant.sku if (variant and variant.sku) else None)
+                             or product.sku or str(product.pk)],
+            "content_name": product.title,
+            "content_type": "product",
+            "value": float(product.sale_price or product.price or 0) * qty,
+            "currency": project.currency,
+        })
         resp = render(request, "shopfront/partials/_cart_fragments.jinja",
                       base_context(request, project))
         resp["HX-Trigger"] = json.dumps({

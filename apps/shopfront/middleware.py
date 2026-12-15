@@ -243,6 +243,12 @@ class TrackingInjectionMiddleware:
     """Inject the browser pixel base tags (+ a per-page conversion event from
     ``request._tracking``) into storefront HTML, once per provider the store has
     enabled — Meta Pixel, GA4, TikTok Pixel.
+
+    An htmx fragment (``HX-Request``) carries no ``<head>``, so the base tag
+    never applies to it — but it can still carry ``request._tracking``
+    (``CartAddView`` sets one): that event script is appended even without a
+    ``</body>`` to anchor on, since htmx (``allowScriptTags``) executes
+    ``<script>`` elements in swapped-in content.
     """
 
     def __init__(self, get_response):
@@ -253,8 +259,6 @@ class TrackingInjectionMiddleware:
         if not _is_storefront_request(request):
             return response
         if getattr(response, "streaming", False) or response.status_code != 200:
-            return response
-        if request.headers.get("HX-Request") == "true":
             return response
         if "text/html" not in response.get("Content-Type", ""):
             return response
@@ -273,13 +277,14 @@ class TrackingInjectionMiddleware:
             content = response.content.decode(response.charset or "utf-8")
         except (UnicodeDecodeError, AttributeError):
             return response
-        if "</head>" not in content:
-            return response
 
-        heads = "".join(
-            providers.head_snippet(name, cfg) for name, cfg in active.items()
-        )
-        content = content.replace("</head>", heads + "</head>", 1)
+        changed = False
+        if "</head>" in content:
+            heads = "".join(
+                providers.head_snippet(name, cfg) for name, cfg in active.items()
+            )
+            content = content.replace("</head>", heads + "</head>", 1)
+            changed = True
 
         evt = getattr(request, "_tracking", None)
         if evt:
@@ -290,8 +295,15 @@ class TrackingInjectionMiddleware:
                 providers.event_snippet(p, cfg, name, data, event_id)
                 for p, cfg in active.items()
             )
-            if bits and "</body>" in content:
-                content = content.replace("</body>", bits + "</body>", 1)
+            if bits:
+                if "</body>" in content:
+                    content = content.replace("</body>", bits + "</body>", 1)
+                else:
+                    content += bits
+                changed = True
+
+        if not changed:
+            return response
 
         response.content = content.encode(response.charset or "utf-8")
         if response.has_header("Content-Length"):
