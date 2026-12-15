@@ -20,6 +20,7 @@ subsequent requests. Everything else keeps normal CSRF.
 In DEBUG the QA storefronts are forced ``no-store`` so edits show immediately.
 """
 
+import json
 import re
 from urllib.parse import urlparse
 
@@ -247,8 +248,13 @@ class TrackingInjectionMiddleware:
     An htmx fragment (``HX-Request``) carries no ``<head>``, so the base tag
     never applies to it — but it can still carry ``request._tracking``
     (``CartAddView`` sets one): that event script is appended even without a
-    ``</body>`` to anchor on, since htmx (``allowScriptTags``) executes
-    ``<script>`` elements in swapped-in content.
+    ``</body>`` to anchor on. That covers a normal htmx swap — but
+    ``CartAddView``'s form posts with ``hx-swap="none"``, so its response
+    body never reaches the DOM at all and the appended script is inert. For
+    that case the same event also goes out as an ``X-Pixel-Event`` response
+    header, read by the ``htmx:afterRequest`` listener that
+    ``providers.event_listener_snippet`` registers in ``<head>`` — htmx
+    exposes response headers regardless of swap mode.
     """
 
     def __init__(self, get_response):
@@ -283,6 +289,7 @@ class TrackingInjectionMiddleware:
             heads = "".join(
                 providers.head_snippet(name, cfg) for name, cfg in active.items()
             )
+            heads += providers.event_listener_snippet(active)
             content = content.replace("</head>", heads + "</head>", 1)
             changed = True
 
@@ -291,6 +298,12 @@ class TrackingInjectionMiddleware:
             name = evt[0]
             data = evt[1] if len(evt) > 1 else {}
             event_id = evt[2] if len(evt) > 2 else None
+            try:
+                response["X-Pixel-Event"] = json.dumps(
+                    {"name": name, "data": data, "event_id": event_id}
+                )
+            except (TypeError, ValueError):
+                pass
             bits = "".join(
                 providers.event_snippet(p, cfg, name, data, event_id)
                 for p, cfg in active.items()

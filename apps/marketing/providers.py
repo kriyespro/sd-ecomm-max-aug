@@ -128,3 +128,51 @@ def event_snippet(provider, cfg, name, data, event_id):
         return (f"<script>window.ttq&&ttq.track({_js(ev)},"
                 f"{_js(_tt_props(data))},{_js(opts)});</script>")
     return ""
+
+
+def event_listener_snippet(active):
+    """Registers ``window.__trackEvent(name, data, eventId)`` — the
+    ``event_snippet`` logic above, as a callable instead of an inline
+    immediate call, for a response whose body never reaches the DOM
+    (``hx-swap="none"``, e.g. ``CartAddView``'s add-to-cart POST). Wired to
+    the ``X-Pixel-Event`` response header via an ``htmx:afterRequest``
+    listener, since htmx still exposes response headers there regardless of
+    swap mode."""
+    if not active:
+        return ""
+    blocks = []
+    if "meta" in active:
+        blocks.append(
+            "if(window.fbq&&" + _js(list(_META_EVENTS)) + ".indexOf(name)>=0){"
+            "fbq('track',name,data,eventId?{eventID:String(eventId)}:{});}"
+        )
+    if "ga4" in active:
+        blocks.append(
+            "if(window.gtag){var ev=(" + _js(_GA4_EVENTS) + ")[name];if(ev){"
+            "var params={};if(data.value!=null)params.value=data.value;"
+            "if(data.currency)params.currency=data.currency;"
+            "var ids=data.content_ids||[];if(ids.length){params.items=ids.map(function(i){return{item_id:String(i)};});"
+            "if(data.content_name&&ids.length===1)params.items[0].item_name=data.content_name;}"
+            "if(name==='Purchase')params.transaction_id=String(data.order_id||eventId||'');"
+            "gtag('event',ev,params);}}"
+        )
+    if "tiktok" in active:
+        blocks.append(
+            "if(window.ttq){var ev=(" + _js(_TT_EVENTS) + ")[name];if(ev){"
+            "var props={};if(data.value!=null)props.value=data.value;"
+            "if(data.currency)props.currency=data.currency;"
+            "var ids=data.content_ids||[];if(ids.length){props.contents=ids.map(function(i){return{content_id:String(i)};});"
+            "props.content_type=data.content_type||'product';}"
+            "ttq.track(ev,props,eventId?{event_id:String(eventId)}:{});}}"
+        )
+    if not blocks:
+        return ""
+    return (
+        "<script>window.__trackEvent=function(name,data,eventId){data=data||{};"
+        + "".join(blocks) +
+        "};document.addEventListener('htmx:afterRequest',function(e){"
+        "var x=e.detail&&e.detail.xhr;var h=x&&x.getResponseHeader&&x.getResponseHeader('X-Pixel-Event');"
+        "if(!h)return;var evt;try{evt=JSON.parse(h);}catch(err){return;}"
+        "window.__trackEvent(evt.name,evt.data,evt.event_id);"
+        "});</script>"
+    )
