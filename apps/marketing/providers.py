@@ -70,11 +70,11 @@ def head_snippet(provider, cfg):
 
 # --- per-page conversion events ---------------------------------------------
 
-_META_EVENTS = {"ViewContent", "InitiateCheckout", "Purchase"}
+_META_EVENTS = {"ViewContent", "InitiateCheckout", "Purchase", "AddToCart"}
 _GA4_EVENTS = {"ViewContent": "view_item", "InitiateCheckout": "begin_checkout",
-               "Purchase": "purchase"}
+               "Purchase": "purchase", "AddToCart": "add_to_cart"}
 _TT_EVENTS = {"ViewContent": "ViewContent", "InitiateCheckout": "InitiateCheckout",
-              "Purchase": "CompletePayment"}
+              "Purchase": "CompletePayment", "AddToCart": "AddToCart"}
 
 
 def _ga4_params(name, data, event_id):
