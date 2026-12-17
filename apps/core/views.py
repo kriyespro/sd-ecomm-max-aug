@@ -293,7 +293,19 @@ def _landing_live_stores(limit=12):
             .prefetch_related("domains")
             .order_by("-showcase_reviewed_at", "-updated_at")
         )
-        return [p for p in qs[: limit * 2] if p.public_url][:limit]
+        stores = [p for p in qs[: limit * 2] if p.public_url][:limit]
+
+        from apps.cms.models import StoreProfile
+
+        logos = {
+            profile.project_id: profile.logo.url
+            for profile in StoreProfile.objects.filter(
+                project_id__in=[s.pk for s in stores], logo__gt=""
+            )
+        }
+        for s in stores:
+            s.showcase_logo_url = logos.get(s.pk, "")
+        return stores
     except Exception:  # noqa: BLE001 — the landing page must never 500 over this
         return []
 

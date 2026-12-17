@@ -4,7 +4,7 @@ These produce plain dicts so both the (current) lightweight JSON views and the
 Phase 10 DRF layer can reuse them.
 """
 
-from .models import Banner, Menu, MenuItem, Page, ThemeSettings
+from .models import Banner, Menu, MenuItem, Page, StoreProfile, ThemeSettings
 
 
 def _theme(project):
@@ -24,10 +24,16 @@ def store_config(project):
     from apps.seo.models import SeoSettings
 
     seo = SeoSettings.objects.filter(project=project).first()
+    profile = StoreProfile.objects.filter(project=project).first()
+    logo_url = profile.logo.url if (profile and profile.logo) else ""
+    favicon_url = (
+        profile.favicon.url if (profile and profile.favicon)
+        else logo_url
+    )
     return {
         "name": project.name,
-        "logo": project.logo.url if getattr(project, "logo", None) else "",
-        "favicon": project.favicon.url if getattr(project, "favicon", None) else "",
+        "logo": logo_url,
+        "favicon": favicon_url,
         "currency": project.currency,
         "country": project.country,
         "timezone": project.timezone,
