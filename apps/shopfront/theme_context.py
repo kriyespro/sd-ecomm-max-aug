@@ -189,12 +189,7 @@ def _order(o):
 
 
 def _store(request, project, ctx, theme):
-    logo_url = None
-    try:
-        if project.logo:
-            logo_url = project.logo.url
-    except Exception:  # noqa: BLE001
-        pass
+    logo_url = ctx.get("store_logo") or None
     ann = ctx.get("announcement")
     hero = ctx.get("hero_banner")
     return {

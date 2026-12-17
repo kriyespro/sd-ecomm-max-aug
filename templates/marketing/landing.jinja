@@ -278,8 +278,8 @@
       {% for store in live_stores %}
       <a href="{{ store.public_url }}" target="_blank" rel="noopener"
          class="reveal group flex items-center gap-4 rounded-2xl border border-slate-200 p-5 transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg hover:shadow-slate-200/60">
-        {% if store.logo %}
-        <img src="{{ store.logo.url }}" alt="{{ store.name }} logo" class="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
+        {% if store.showcase_logo_url %}
+        <img src="{{ store.showcase_logo_url }}" alt="{{ store.name }} logo" class="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
         {% else %}
         <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white">
           <span class="h-5 w-5">{{ icon('globe') }}</span>
