@@ -3,8 +3,11 @@ portable .zip and load it onto any other store.
 
 WHAT'S ALWAYS INCLUDED: catalogue (categories, brands, product types,
 products, product images, variants), CMS (pages, FAQs, banners, budget
-bands, Instagram items, Shorts, content blocks, menus), and the theme +
-store profile. This half is cross-store portable by design — a platform
+bands, Instagram items, Shorts, content blocks, menus), the theme +
+store profile (name, logo, favicon), and SEO settings (title suffix,
+default description/social-preview image, robots, Twitter/Facebook/
+Google verification, org schema). This half is cross-store portable by
+design — a platform
 admin or a store's DGC can dump one store and load it onto a different one
 (a template store, a fresh reset) without ever touching that target store's
 own orders/customers/money.
@@ -150,6 +153,11 @@ _REGISTRY: list[dict] = [
                  "heading_align", "heading_size", "heading_font", "products_per_row",
                  "products_shown", "section_titles", "hide_featured_eyebrow",
                  "category_mobile_slider"]),
+    dict(key="seosettings", model="seo.SeoSettings", singleton=True,
+         fields=["title_suffix", "default_description", "default_robots",
+                 "twitter_handle", "google_site_verification", "facebook_app_id",
+                 "organization_schema", "sitemap_enabled"],
+         files=["default_og_image"]),
 ]
 
 # Opt-in only (see module docstring) — a store's own transaction history.
